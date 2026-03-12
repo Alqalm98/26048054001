@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>School Manager Pro X</title>
+<style>
+body{font-family:Tahoma;background:#eef2f7;margin:0}
+header{background:#0B3C5D;color:#fff;padding:14px;text-align:center;font-size:20px}
+.container{padding:15px;max-width:1200px;margin:auto}
+.card{background:#fff;padding:15px;border-radius:10px;margin-bottom:15px;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+input,select,button{padding:10px;border-radius:6px;border:1px solid #ccc;margin:4px}
+button{background:#0B3C5D;color:white;border:none;cursor:pointer}
+button.danger{background:#b00020}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+th,td{border-bottom:1px solid #ddd;padding:8px;text-align:center}
+#login{position:fixed;inset:0;background:#eef2f7;display:flex;align-items:center;justify-content:center}
+.loginBox{background:white;padding:30px;border-radius:10px;width:320px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+.loginBox input{width:100%}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px}
+nav button{flex:1}
+.statGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:#fff;padding:15px;border-radius:10px;text-align:center;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+</style>
+</head>
+<body>
+
+<div id="login">
+<div class="loginBox">
+<h3>تسجيل الدخول</h3>
+<input id="user" placeholder="اسم المستخدم">
+<input id="pass" type="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+</div>
+</div>
+
+<header>نظام إدارة المدرسة الاحترافي</header>
+
+<div class="container" id="app" style="display:none">
+
+<nav>
+<button onclick="show('dashboard')">لوحة التحكم</button>
+<button onclick="show('students')">الطلاب</button>
+<button onclick="show('teachers')">المعلمين</button>
+<button onclick="show('classes')">الصفوف</button>
+<button onclick="show('attendance')">الحضور</button>
+<button onclick="show('fees')">الأقساط</button>
+<button onclick="show('reports')">التقارير</button>
+</nav>
+
+<div id="dashboard" class="section">
+<div class="statGrid">
+<div class="stat"><h3 id="statStudents">0</h3>طلاب</div>
+<div class="stat"><h3 id="statTeachers">0</h3>معلمين</div>
+<div class="stat"><h3 id="statClasses">0</h3>صفوف</div>
+<div class="stat"><h3 id="statMoney">0</h3>إجمالي الأقساط</div>
+</div>
+</div>
+
+<div id="students" class="section" style="display:none">
+<div class="card">
+<h3>إضافة طالب</h3>
+<input id="s_name" placeholder="اسم الطالب">
+<select id="s_class"></select>
+<input id="s_parent" placeholder="ولي الأمر">
+<input id="s_phone" placeholder="هاتف ولي الأمر">
+<button onclick="addStudent()">إضافة</button>
+</div>
+
+<div class="card">
+<h3>بحث</h3>
+<input id="studentSearch" placeholder="بحث" oninput="render()">
+</div>
+
+<div class="card">
+<h3>قائمة الطلاب</h3>
+<table>
+<thead><tr><th>الاسم</th><th>الصف</th><th>ولي الأمر</th><th>الهاتف</th><th>حذف</th></tr></thead>
+<tbody id="studentsTable"></tbody>
+</table>
+</div>
+</div>
+
+<div id="teachers" class="section" style="display:none">
+<div class="card">
+<h3>إضافة معلم</h3>
+<input id="t_name" placeholder="اسم المعلم">
+<input id="t_subject" placeholder="المادة">
+<button onclick="addTeacher()">إضافة</button>
+</div>
+
+<div class="card">
+<table>
+<thead><tr><th>الاسم</th><th>المادة</th><th>حذف</th></tr></thead>
+<tbody id="teachersTable"></tbody>
+</table>
+</div>
+</div>
+
+<div id="classes" class="section" style="display:none">
+<div class="card">
+<h3>إضافة صف</h3>
+<input id="class_name" placeholder="اسم الصف">
+<button onclick="addClass()">إضافة</button>
+</div>
+
+<div class="card">
+<table>
+<thead><tr><th>الصف</th><th>حذف</th></tr></thead>
+<tbody id="classesTable"></tbody>
+</table>
+</div>
+</div>
+
+<div id="attendance" class="section" style="display:none">
+<div class="card">
+<h3>تسجيل الحضور</h3>
+<select id="att_student"></select>
+<select id="att_status">
+<option value="حاضر">حاضر</option>
+<option value="غائب">غائب</option>
+</select>
+<button onclick="markAttendance()">تسجيل</button>
+</div>
+
+<div class="card">
+<table>
+<thead><tr><th>الطالب</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+<tbody id="attendanceTable"></tbody>
+</table>
+</div>
+</div>
+
+<div id="fees" class="section" style="display:none">
+<div class="card">
+<h3>دفع قسط</h3>
+<select id="fee_student"></select>
+<input id="fee_amount" placeholder="المبلغ">
+<button onclick="payFee()">دفع</button>
+</div>
+
+<div class="card">
+<table>
+<thead><tr><th>الطالب</th><th>المبلغ</th><th>التاريخ</th></tr></thead>
+<tbody id="feesTable"></tbody>
+</table>
+</div>
+</div>
+
+<div id="reports" class="section" style="display:none">
+<div class="card">
+<h3>تصدير البيانات</h3>
+<button onclick="backup()">تحميل نسخة احتياطية</button>
+<button class="danger" onclick="clearAll()">حذف كل البيانات</button>
+</div>
+</div>
+
+</div>
+
+<script>
+
+if(!localStorage.getItem("school_user")){
+localStorage.setItem("school_user","admin")
+localStorage.setItem("school_pass","1234")
+}
+
+function login(){
+if(user.value===localStorage.getItem("school_user") && pass.value===localStorage.getItem("school_pass")){
+login.style.display="none"
+app.style.display="block"
+render()
+}else alert("بيانات الدخول غير صحيحة")
+}
+
+function show(id){
+document.querySelectorAll('.section').forEach(s=>s.style.display='none')
+document.getElementById(id).style.display='block'
+}
+
+function get(key){return JSON.parse(localStorage.getItem(key)||"[]")}
+function set(key,val){localStorage.setItem(key,JSON.stringify(val))}
+
+function addClass(){
+let list=get("classes")
+list.push({name:class_name.value})
+set("classes",list)
+render()
+}
+
+function addStudent(){
+let list=get("students")
+list.push({name:s_name.value,cls:s_class.value,parent:s_parent.value,phone:s_phone.value})
+set("students",list)
+render()
+}
+
+function addTeacher(){
+let list=get("teachers")
+list.push({name:t_name.value,sub:t_subject.value})
+set("teachers",list)
+render()
+}
+
+function deleteItem(key,i){
+let list=get(key)
+list.splice(i,1)
+set(key,list)
+render()
+}
+
+function markAttendance(){
+let list=get("attendance")
+list.push({student:att_student.value,status:att_status.value,date:new Date().toLocaleDateString()})
+set("attendance",list)
+render()
+}
+
+function payFee(){
+let list=get("fees")
+list.push({student:fee_student.value,amount:fee_amount.value,date:new Date().toLocaleDateString()})
+set("fees",list)
+render()
+}
+
+function backup(){
+let data=JSON.stringify(localStorage)
+let blob=new Blob([data],{type:'application/json'})
+let a=document.createElement('a')
+a.href=URL.createObjectURL(blob)
+a.download='school_backup.json'
+a.click()
+}
+
+function clearAll(){
+if(confirm("سيتم حذف كل البيانات")){
+localStorage.clear()
+location.reload()
+}
+}
+
+function render(){
+
+let students=get("students")
+let teachers=get("teachers")
+let classes=get("classes")
+let attendance=get("attendance")
+let fees=get("fees")
+
+statStudents.innerText=students.length
+statTeachers.innerText=teachers.length
+statClasses.innerText=classes.length
+
+let money=0
+fees.forEach(f=>money+=Number(f.amount||0))
+statMoney.innerText=money
+
+studentsTable.innerHTML=""
+att_student.innerHTML=""
+fee_student.innerHTML=""
+
+let q=document.getElementById("studentSearch")?.value||""
+
+students.forEach((s,i)=>{
+
+if(q && !s.name.includes(q)) return
+
+studentsTable.innerHTML+=`<tr><td>${s.name}</td><td>${s.cls}</td><td>${s.parent}</td><td>${s.phone}</td><td><button class='danger' onclick="deleteItem('students',${i})">حذف</button></td></tr>`
+
+att_student.innerHTML+=`<option>${s.name}</option>`
+fee_student.innerHTML+=`<option>${s.name}</option>`
+
+})
+
+teachersTable.innerHTML=""
+teachers.forEach((t,i)=>{
+teachersTable.innerHTML+=`<tr><td>${t.name}</td><td>${t.sub}</td><td><button class='danger' onclick="deleteItem('teachers',${i})">حذف</button></td></tr>`
+})
+
+classesTable.innerHTML=""
+classes.forEach((c,i)=>{
+classesTable.innerHTML+=`<tr><td>${c.name}</td><td><button class='danger' onclick="deleteItem('classes',${i})">حذف</button></td></tr>`
+})
+
+s_class.innerHTML=""
+classes.forEach(c=>{
+s_class.innerHTML+=`<option>${c.name}</option>`
+})
+
+attendanceTable.innerHTML=""
+attendance.forEach(a=>{
+attendanceTable.innerHTML+=`<tr><td>${a.student}</td><td>${a.status}</td><td>${a.date}</td></tr>`
+})
+
+feesTable.innerHTML=""
+fees.forEach(f=>{
+feesTable.innerHTML+=`<tr><td>${f.student}</td><td>${f.amount}</td><td>${f.date}</td></tr>`
+})
+
+}
+
+</script>
+
+</body>
+</html>
